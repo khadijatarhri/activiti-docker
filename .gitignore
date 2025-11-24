@@ -1,0 +1,12 @@
+# Fichiers Docker à ignorer
+*.log
+.env
+
+# Données PostgreSQL
+postgres_data/
+
+# Fichiers temporaires
+*.tmp
+*.swp
+*~
+

@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:12
+    container_name: activiti-postgres
+    environment:
+      POSTGRES_USER: activiti
+      POSTGRES_PASSWORD: activiti
+      POSTGRES_DB: activitidb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - activiti-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U activiti"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  activiti:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: activiti-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - activiti-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  activiti-network:
+    driver: bridge
